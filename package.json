@@ -2,7 +2,7 @@
   "name": "gitlab-unfurl-teams",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@10.34.10",
   "engines": {
     "node": ">=22"
   },
@@ -17,14 +17,15 @@
     "package:teams": "node manifest/build-manifest.mjs"
   },
   "devDependencies": {
-    "@hono/node-server": "2.1.1",
-    "@types/node": "24.10.1",
+    "@hono/node-server": "2.1.13",
+    "@types/node": "24.19.5",
     "ajv": "8.20.0",
     "ajv-draft-04": "1.0.0",
     "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
-    "vitest": "4.1.11"
+    "vite": "8.4.4",
+    "vitest": "4.1.12"
   }
 }
