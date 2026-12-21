@@ -1,6 +1,7 @@
 import type { CoreConfig } from './config.js';
 import { SCOPE_OF } from './types.js';
 import type { Entity, GitLabRef } from './types.js';
+import { canonicalUrl, validateUrl } from './url-validator.js';
 
 export type FetchFailure = 'not-found' | 'timeout' | 'too-large' | 'network' | 'bad-response' | 'restricted' | 'unauthorized';
 
@@ -32,6 +33,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 async function readCapped(response: Response, max: number): Promise<string | null> {
   const declared = response.headers.get('content-length');
   if (declared !== null && Number.isFinite(Number(declared)) && Number(declared) > max) {
+    void response.body?.cancel().catch(() => undefined);
     return null;
   }
 
@@ -66,13 +68,18 @@ function readName(value: unknown): string {
   return isRecord(value) && typeof value.name === 'string' ? value.name : '';
 }
 
-function toEntity(ref: GitLabRef, raw: unknown): Entity | null {
+function toEntity(ref: GitLabRef, raw: unknown, config: CoreConfig): Entity | null {
   if (!isRecord(raw)) return null;
 
   const { title, state, web_url: webUrl, created_at: createdAt, updated_at: updatedAt } = raw;
   if (typeof title !== 'string' || typeof state !== 'string' || typeof webUrl !== 'string') {
     return null;
   }
+
+  // Only share data for the exact resource that passed the original disclosure policy.
+  const target = validateUrl(webUrl, config);
+  if (!target.ok || target.ref.namespacePath !== ref.namespacePath || target.ref.kind !== ref.kind
+    || target.ref.iid !== ref.iid || (raw.iid !== undefined && raw.iid !== ref.iid)) return null;
 
   const assignees = Array.isArray(raw.assignees)
     ? raw.assignees.map((entry) => ({ name: readName(entry) }))
@@ -94,7 +101,7 @@ function toEntity(ref: GitLabRef, raw: unknown): Entity | null {
     state,
     namespacePath: ref.namespacePath,
     iid: ref.iid,
-    webUrl,
+    webUrl: canonicalUrl(ref, config),
     author: { name: readName(raw.author) },
     assignees,
     labels,
@@ -137,11 +144,12 @@ export async function fetchEntity(
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
     });
 
-    if (response.status === 401) return { ok: false, reason: 'unauthorized' };
-    if (response.status === 403 || response.status === 404) {
-      return { ok: false, reason: 'not-found' };
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => undefined);
+      if (response.status === 401) return { ok: false, reason: 'unauthorized' };
+      if (response.status === 403 || response.status === 404) return { ok: false, reason: 'not-found' };
+      return { ok: false, reason: 'bad-response' };
     }
-    if (!response.ok) return { ok: false, reason: 'bad-response' };
 
     const text = await readCapped(response, config.maxResponseBytes);
     if (text === null) return { ok: false, reason: 'too-large' };
@@ -153,13 +161,13 @@ export async function fetchEntity(
       return { ok: false, reason: 'bad-response' };
     }
 
-    // Even approved projects can contain confidential issues or epics.
-    // Never turn those into shared Teams metadata, including on malformed flags.
-    if (isRecord(parsed) && parsed.confidential !== undefined && parsed.confidential !== false) {
+    // Merge requests normally omit this flag. Issues and epics must opt out explicitly.
+    if (isRecord(parsed) && parsed.confidential !== false
+      && (ref.kind !== 'merge_request' || parsed.confidential !== undefined)) {
       return { ok: false, reason: 'restricted' };
     }
 
-    const entity = toEntity(ref, parsed);
+    const entity = toEntity(ref, parsed, config);
     return entity === null ? { ok: false, reason: 'bad-response' } : { ok: true, entity };
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {

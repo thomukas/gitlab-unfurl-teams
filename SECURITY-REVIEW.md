@@ -20,7 +20,11 @@ nonempty `PROJECT_ALLOWLIST` of approved namespace/project prefixes. The sender'
 OAuth grant authorizes the API read. Every reader of the posted Teams message
 can see the card's title, project, author, assignees, labels, state and pipeline.
 Readers do not need GitLab permissions. Confidential issues/epics are withheld;
-non-confidential items in private projects can still be sensitive.
+non-confidential items in private projects can still be sensitive. Issue and epic
+responses must explicitly report `confidential: false`. Missing or malformed
+flags suppress the preview. Merge requests can omit the flag. GitLab's returned
+URL must match the approved origin, namespace, kind and item number. Cards use
+a reconstructed link without upstream query strings, fragments or extra paths.
 
 Approve prefixes only when this disclosure is acceptable, including the audiences
 in chats/channels and any guests. No-cache controls preview reuse, not the access
@@ -81,7 +85,8 @@ Removing a Teams app does not establish that its GitLab authorization was revoke
 The extension's **Disconnect GitLab** action removes only the authenticated
 caller's token-service connection after confirmation. It never accepts a target
 user from the action data. GitLab-side revocation is a separate step. A GitLab
-401 invalidates the stored token and returns a new sign-in action.
+401 triggers an attempt to delete the stored token. A failed cleanup still allows
+the app to request a new sign-in link.
 Deleting the shared Azure Bot OAuth connection affects the entire integration;
 it is not a per-user revocation procedure.
 

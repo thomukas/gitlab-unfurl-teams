@@ -16,6 +16,7 @@ const activity = (url: string, userId = '29:user-a') => ({
 
 const payload = {
   title: 'Add the thing',
+  confidential: false,
   state: 'opened',
   web_url: 'https://gitlab.example.com/g/p/-/issues/1',
   author: { name: 'Ada' },
@@ -204,6 +205,22 @@ describe('metadata disclosure policy', () => {
       fetchImpl: async () => new Response(JSON.stringify({ ...payload, confidential: true })),
     });
     expect(result).toEqual(EMPTY_RESPONSE);
+  });
+  it('withholds an issue with unknown confidentiality even in an approved project', async () => {
+    const result = await handleQueryLink(activity(good), {
+      ...authDeps, config, lookupToken: async () => 'secret',
+      fetchImpl: async () => Response.json({ ...payload, confidential: undefined }),
+    });
+    expect(result).toEqual(EMPTY_RESPONSE);
+  });
+  it('accepts a work item URL for the same issue but never shares upstream query data', async () => {
+    const url = good.replace('/issues/', '/work_items/');
+    const result = await handleQueryLink(activity(url), {
+      ...authDeps, config, lookupToken: async () => 'secret',
+      fetchImpl: async () => Response.json({ ...payload, web_url: url + '?tracking=private' }),
+    });
+    expect(JSON.stringify(result)).toContain(payload.title);
+    expect(JSON.stringify(result)).not.toContain('tracking');
   });
 });
 

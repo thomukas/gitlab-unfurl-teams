@@ -9,6 +9,7 @@ const PATH_MARKER = '/-/';
 const SEGMENT_TO_KIND: Readonly<Record<string, EntityKind>> = {
   merge_requests: 'merge_request',
   issues: 'issue',
+  work_items: 'issue',
   epics: 'epic',
 };
 
@@ -78,7 +79,8 @@ export function validateUrl(raw: string, config: CoreConfig): ValidationResult {
   const rest = pathBody.slice(marker + PATH_MARKER.length).split('/');
 
   const kindSegment = rest[0];
-  const kind = kindSegment === undefined ? undefined : SEGMENT_TO_KIND[kindSegment];
+  const kind = kindSegment !== undefined && Object.hasOwn(SEGMENT_TO_KIND, kindSegment)
+    ? SEGMENT_TO_KIND[kindSegment] : undefined;
   if (kind === undefined) return reject('shape');
 
   // The URL shape and the entity kind must agree. An epic outside
@@ -94,4 +96,11 @@ export function validateUrl(raw: string, config: CoreConfig): ValidationResult {
 
   const ref: GitLabRef = { kind, namespacePath, iid: Number(iidSegment) };
   return { ok: true, ref };
+}
+
+/** Rebuild the link from trusted configuration and the validated reference alone. */
+export function canonicalUrl(ref: GitLabRef, config: CoreConfig): string {
+  const segments = { merge_request: 'merge_requests', issue: 'issues', epic: 'epics' };
+  const prefix = ref.kind === 'epic' ? '/groups/' : '/';
+  return `${config.origin}${prefix}${ref.namespacePath}/-/${segments[ref.kind]}/${ref.iid}`;
 }
