@@ -1,5 +1,6 @@
 import type { CoreConfig } from './config.js';
 import type { Entity, GitLabRef } from './types.js';
+import { canonicalUrl } from './url-validator.js';
 
 const MAX_TITLE = 200;
 const MAX_NAME = 60;
@@ -159,9 +160,7 @@ export function buildUnfurlResponse(entity: Entity, config: CoreConfig): object 
 
 /** No lookup, existence disclosure or GitLab metadata. The pasted link is already shared. */
 export function buildLinkResponse(ref: GitLabRef, config: CoreConfig): object {
-  const segments = { merge_request: 'merge_requests', issue: 'issues', epic: 'epics' };
-  const prefix = ref.kind === 'epic' ? '/groups/' : '/';
-  const url = `${config.origin}${prefix}${ref.namespacePath}/-/${segments[ref.kind]}/${ref.iid}`;
+  const url = canonicalUrl(ref, config);
   return {
     composeExtension: {
       type: 'result',

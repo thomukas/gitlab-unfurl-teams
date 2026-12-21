@@ -105,6 +105,9 @@ describe('validateUrl: rejects (the hostile-input corpus)', () => {
     ['https://gitlab.example.com/g/p/-/issues/../../../secret', 'shape'],
     ['https://gitlab.example.com/g/p/-/issues/%2e%2e/%2e%2e/secret', 'shape'],
     ['https://gitlab.example.com/g/p/-/snippets/1', 'shape'],
+    ['https://gitlab.example.com/g/p/-/constructor/1', 'shape'],
+    ['https://gitlab.example.com/g/p/-/__proto__/1', 'shape'],
+    ['https://gitlab.example.com/groups/acme/-/work_items/1', 'shape'],
     // The URL shape and the entity kind must agree.
     ['https://gitlab.example.com/g/p/-/epics/1', 'shape'],
     ['https://gitlab.example.com/groups/acme/-/issues/1', 'shape'],

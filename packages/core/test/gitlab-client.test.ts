@@ -117,6 +117,15 @@ describe('fetchEntity', () => {
     });
   });
 
+  it.each([200, 401, 403, 404, 500])('cancels the unused upstream body on early return (%i)', async (status) => {
+    const cancel = vi.fn();
+    const response = new Response(new ReadableStream({ cancel }), {
+      status, headers: { 'content-length': '999999' },
+    });
+    expect((await fetchEntity(ref, 'tok', cfg, async () => response)).ok).toBe(false);
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   it('rejects a response that is not the expected shape', async () => {
     const wrong = (async () => jsonResponse({ nope: 1 })) as unknown as typeof fetch;
     expect(await fetchEntity(ref, 'tok', cfg, wrong)).toEqual({
@@ -132,9 +141,10 @@ describe('fetchEntity', () => {
   });
 
   it('routes an epic to /groups, not /projects', async () => {
-    const spy = spyFetch(async () => jsonResponse(payload));
+    const spy = spyFetch(async () => jsonResponse({ ...payload, confidential: false,
+      web_url: 'https://gitlab.example.com/groups/acme/-/epics/17' }));
     const epic = { kind: 'epic', namespacePath: 'acme', iid: 17 } as const;
-    await fetchEntity(epic, 'tok', cfg, spy as unknown as typeof fetch);
+    expect((await fetchEntity(epic, 'tok', cfg, spy as unknown as typeof fetch)).ok).toBe(true);
     const url = String(spy.mock.calls[0]![0]);
     expect(url).toBe('https://gitlab.example.com/api/v4/groups/acme/epics/17');
   });
@@ -156,6 +166,21 @@ describe('fetchEntity', () => {
 });
 
 describe('confidential entities', () => {
+  it.each(['issue', 'epic'] as const)('requires an explicit false flag for %s data', async (kind) => {
+    const web_url = kind === 'issue' ? `${cfg.origin}/g/p/-/issues/42` : `${cfg.origin}/groups/g/p/-/epics/42`;
+    const fetchImpl = async () => jsonResponse({ ...payload, web_url });
+    expect(await fetchEntity({ ...ref, kind }, 'tok', cfg, fetchImpl)).toEqual({ ok: false, reason: 'restricted' });
+  });
+  it.each([
+    { web_url: 'https://other.example.com/g/p/-/merge_requests/42' },
+    { web_url: 'https://gitlab.example.com/g/other/-/merge_requests/42' },
+    { web_url: 'https://gitlab.example.com/g/p/-/issues/42' },
+    { web_url: 'https://gitlab.example.com/g/p/-/merge_requests/43' },
+    { iid: 43 },
+  ])('withholds metadata that does not match the requested reference %j', async (change) => {
+    const fetchImpl = async () => jsonResponse({ ...payload, ...change });
+    expect(await fetchEntity(ref, 'tok', cfg, fetchImpl)).toEqual({ ok: false, reason: 'bad-response' });
+  });
   it.each([true, 'true', 1, null])('withholds confidential or malformed flag %s', async (confidential) => {
     expect(await fetchEntity(ref, 'tok', cfg, async () => jsonResponse({ ...payload, confidential })))
       .toEqual({ ok: false, reason: 'restricted' });

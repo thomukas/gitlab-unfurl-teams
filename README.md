@@ -39,7 +39,7 @@ does not provide their infrastructure templates or deployment acceptance evidenc
 | Entity | Shape |
 |---|---|
 | Merge request | `/{namespace}/{project}/-/merge_requests/412` |
-| Issue | `/{namespace}/{project}/-/issues/88` |
+| Issue | `/{namespace}/{project}/-/issues/88` or `/{namespace}/{project}/-/work_items/88` |
 | Epic | `/groups/{namespace}/-/epics/17` |
 
 Other links produce no application card. The configured GitLab origin must use
