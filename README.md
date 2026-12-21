@@ -56,7 +56,7 @@ GitLab registration, network prerequisites, deployment, pilot installation,
 credential rotation, disconnect/revocation, monitoring, upgrades and removal.
 Review [the security pack](SECURITY-REVIEW.md) with the data owner first.
 
-Build prerequisites: Node 22 or 24, pnpm 10.33.0, `zip` and `unzip`. Azure
+Build prerequisites: Node 22 or 24, pnpm 10.34.10, `zip` and `unzip`. Azure
 provisioning also needs Azure CLI and Bicep. No container registry is required.
 
 ```sh
