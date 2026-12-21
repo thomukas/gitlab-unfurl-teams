@@ -105,9 +105,9 @@ supply and test the actual egress policy. It is a compiled reference, not eviden
 of a completed deployment. See `docs/ADMIN.md` for roles and live acceptance.
 Backend packaging bundles the runtime, records its source commit and produces a
 CycloneDX inventory and checksums. CI verifies the isolated ZIP. Teams packages
-require real publisher URLs and pass the vendored Microsoft schema validator. CI includes
-an audit and SAST workflow. Secret-scanning configuration still needs to be
-verified for the repository. There is no container image in the reference path;
+require real publisher URLs and pass the vendored Microsoft schema validator.
+See the [dependency review](docs/DEPENDENCIES.md) for audited packages, CI
+controls and repository settings to verify. There is no container image in the reference path;
 an organization choosing containers must add image scanning. Test live sign-in, refresh, revocation,
 restricted projects, cross-audience sharing and failure recovery in a dedicated
 tenant before deployment approval.
