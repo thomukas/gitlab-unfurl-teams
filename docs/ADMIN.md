@@ -65,6 +65,15 @@ access is restricted to the AzureBotService service tag and the supplied support
 CIDR; SCM only permits the supplied corporate deployment CIDR. Run deployment
 commands from that network. Do not use `0.0.0.0/0` for the corporate CIDR.
 
+When updating an existing host, check the bot's configured messaging endpoint.
+For a direct App Service endpoint, an allow rule for the deployment machine
+alone can block real Teams traffic even when support probes succeed. Verify the
+[AzureBotService service tag](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview)
+on application ingress and keep SCM restricted to deployment sources. For a
+gateway, verify both hops. Test a real Teams paste and confirm a corresponding
+authenticated request before expanding availability. Check diagnostics routing
+and alert delivery separately from the health endpoint.
+
 For private self-managed GitLab, a private backend-to-GitLab route alone is not
 enough: the Microsoft token service also needs a supported route to GitLab's
 OAuth token and refresh endpoints. If that cannot be provided, keep link mode;

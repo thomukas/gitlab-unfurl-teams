@@ -1,19 +1,22 @@
 version: 2
 updates:
-  # The two framework dependencies are the volatile ones: Microsoft archived
-  # botbuilder-js in January 2026 and replaced it with teams.ts. Keep them
-  # visible rather than discovering a rewrite late.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
     groups:
-      dev-dependencies:
-        dependency-type: development
+      # The app and hosts share peer dependencies. Update compatible releases together.
+      compatible-dependencies:
+        patterns: ["*"]
+        update-types: [minor, patch]
 
   # Actions are pinned to SHAs, which only Dependabot can practically update.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      workflow-actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
