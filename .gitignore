@@ -6,6 +6,7 @@ dist/
 !.env.example
 manifest/build/
 preview.html
+preview.html.*.tmp
 EXECUTION-LOG
 .DS_Store
 artifacts/
