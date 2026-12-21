@@ -103,9 +103,12 @@ the backend processes access tokens in memory. No application database is used.
 
 ## Development
 
-`pnpm preview --sample` renders an offline rich-card example. Live previews need
-`GITLAB_TOKEN`; the developer tool is not a production token flow.
-`pnpm dev` binds to loopback with mocked Connector verification. To exercise
+`pnpm preview --sample` produces an offline rich-card example with the renderer
+embedded in `preview.html`. For live previews, set `GITLAB_ORIGIN` to your trusted
+instance independently of the link, then supply `GITLAB_TOKEN` through the
+environment. The file contains the previewed metadata. Keep it private.
+`pnpm dev` accepts local CLI requests with mocked Connector verification.
+Link mode needs no token. To exercise
 rich cards locally, explicitly set `PREVIEW_MODE=metadata`, `PROJECT_ALLOWLIST`,
 `GITLAB_ORIGIN`, and `GITLAB_TOKEN`. Never deploy this development entry point.
 

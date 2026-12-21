@@ -13,6 +13,6 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['packages/**/test/**/*.test.ts', 'hosts/**/test/**/*.test.ts', 'manifest/test/**/*.test.ts'],
+    include: ['packages/**/test/**/*.test.ts', 'hosts/**/test/**/*.test.ts', 'manifest/test/**/*.test.ts', 'tools/test/**/*.test.ts'],
   },
 });
