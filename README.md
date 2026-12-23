@@ -4,6 +4,8 @@ A self-hosted Microsoft Teams link extension for GitLab merge requests, issues
 and epics. It runs as a Node HTTP service; the Teams ZIP registers the extension
 and contains no backend code.
 
+[![Teams sends a pasted link through Azure Bot to the Node.js service at /api/messages. The service verifies the request and returns a card through Azure Bot. Only metadata mode calls the GitLab API.](docs/architecture.png)](docs/architecture.png)
+
 **Default: keep details in GitLab.** `PREVIEW_MODE=link` returns a generic
 “GitLab link” card with an Open in GitLab action. It does not fetch an entity,
 look up a GitLab token, or disclose whether the reference exists.
